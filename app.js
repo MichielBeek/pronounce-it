@@ -134,6 +134,7 @@ function showCard() {
   $("nl").textContent = card.nl;
   $("target").textContent = card.target;
   $("hint").textContent = card.hint;
+  $("hint").hidden = !card.hint;
   $("source").textContent = card.audio ? "Echte opname" : "Stem van je apparaat";
 }
 
@@ -305,7 +306,7 @@ $("practice").addEventListener("click", extraPractice);
 
 // A phone keeps the app open for days: start a new session when the date has changed.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && deck && queueDay !== SRS.day()) {
+  if (!document.hidden && deck && $("words").hidden && queueDay !== SRS.day()) {
     seen = new Set();
     startSession();
   }
@@ -342,8 +343,9 @@ async function start() {
     return;
   }
   loadProgress();
+  loadOwnWords();
+  deck.baseCards = deck.cards;
+  deck.cards = [...ownWords, ...deck.baseCards];
   startSession();
   showCredits().catch(() => {});
 }
-
-start();

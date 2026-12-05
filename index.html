@@ -57,6 +57,37 @@
       </div>
     </section>
 
+    <section id="words" hidden>
+      <h2>Woord toevoegen</h2>
+      <form id="word-form" autocomplete="off">
+        <label for="word-nl">Nederlands</label>
+        <input id="word-nl" required maxlength="100">
+        <label for="word-target">Pools</label>
+        <input id="word-target" lang="pl" required maxlength="100" autocapitalize="off" spellcheck="false">
+        <label for="word-hint">Uitspraakhulp (mag leeg)</label>
+        <input id="word-hint" maxlength="100" autocapitalize="off" spellcheck="false">
+        <div class="row">
+          <button id="word-test" type="button">▶ Luister</button>
+          <button id="word-save" type="submit">Bewaar</button>
+        </div>
+        <div class="row">
+          <button id="word-cancel" type="button" hidden>Annuleer wijziging</button>
+        </div>
+      </form>
+      <p id="word-message" class="note" role="status"></p>
+
+      <h2>Eigen woorden</h2>
+      <p id="own-empty" class="note">Je hebt nog geen eigen woorden.</p>
+      <ul id="own-list"></ul>
+      <div class="row">
+        <button id="close-words" type="button">← Terug naar oefenen</button>
+      </div>
+    </section>
+
+    <div class="row">
+      <button id="open-words" type="button">＋ Woord toevoegen</button>
+    </div>
+
     <p id="save-error" class="note" role="alert" hidden>Je voortgang kan niet worden opgeslagen in deze browser.</p>
 
     <p id="load-error" class="note" hidden>De woordenlijst kon niet geladen worden.</p>
@@ -69,5 +100,6 @@
   </main>
   <script src="srs.js"></script>
   <script src="app.js"></script>
+  <script src="words.js"></script>
 </body>
 </html>
