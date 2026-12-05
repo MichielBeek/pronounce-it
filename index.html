@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uitspraak</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Uitspraak</h1>
+      <span id="progress"></span>
+    </header>
+
+    <section id="card" hidden>
+      <p id="category"></p>
+      <p id="nl"></p>
+      <p id="target" lang="pl"></p>
+      <p id="hint"></p>
+
+      <h2>1. Luister</h2>
+      <div class="row">
+        <button id="play" type="button">▶ Luister</button>
+        <button id="play-slow" type="button">🐢 Langzaam</button>
+      </div>
+      <p id="source" class="note"></p>
+
+      <h2>2. Zeg het zelf</h2>
+      <div class="row">
+        <button id="record" type="button">🎙 Neem op</button>
+      </div>
+      <div class="row">
+        <button id="play-mine" type="button" disabled>▶ Jouw opname</button>
+        <button id="compare" type="button" disabled>⇄ Vergelijk</button>
+      </div>
+      <p id="message" class="note" role="status"></p>
+
+      <h2>3. Hoe ging het?</h2>
+      <div class="row ratings">
+        <button type="button" data-rating="again">Opnieuw</button>
+        <button type="button" data-rating="hard">Moeilijk</button>
+        <button type="button" data-rating="good">Goed</button>
+        <button type="button" data-rating="easy">Makkelijk</button>
+      </div>
+    </section>
+
+    <section id="done" hidden>
+      <p>Klaar! Je hebt alle kaarten gehad.</p>
+      <button id="restart" type="button">Opnieuw beginnen</button>
+    </section>
+
+    <p id="load-error" class="note" hidden>De woordenlijst kon niet geladen worden.</p>
+
+    <details id="credits">
+      <summary>Bronnen van de opnames</summary>
+      <p class="note">Opnames van Wikimedia Commons, bewerkt: ruis verminderd en volume gelijkgetrokken.</p>
+      <ul id="credit-list"></ul>
+    </details>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
