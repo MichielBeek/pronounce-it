@@ -3,7 +3,7 @@
 // The "Woord toevoegen" screen: your own words, saved on this device only.
 // Uses helpers from app.js, so this file is loaded after it.
 
-const WORDS_KEY = "uitspraak.words.pl";
+const WORDS_KEY = "pronounce-it.words.pl";
 const OWN_CATEGORY = "Eigen woorden";
 
 let ownWords = [];     // [{ id, category, nl, target, hint }]

@@ -1,4 +1,4 @@
-# Brief: Uitspraak, a pronunciation trainer
+# Brief: Pronounce It, a pronunciation trainer
 
 ## Goal
 Learn to **hear and say** basic Polish words and phrases correctly, in 5 to 10 minutes a day.

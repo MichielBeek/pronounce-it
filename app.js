@@ -4,7 +4,7 @@ const MAX_RECORDING_MS = 8000;
 const SLOW_RATE = 0.7;
 const EXTRA_PRACTICE_SIZE = 20;
 const AGAIN_GAP = 3; // "Opnieuw" brings a card back after this many other cards
-const PROGRESS_KEY = "uitspraak.progress.pl";
+const PROGRESS_KEY = "pronounce-it.progress.pl";
 
 const $ = (id) => document.getElementById(id);
 const player = new Audio(); // one shared player, so sounds never overlap

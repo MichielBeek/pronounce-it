@@ -5,7 +5,7 @@
 //  - App files: newest version from the internet, saved copy if that fails.
 //  - Recordings: saved copy right away, refreshed in the background.
 
-const CACHE = "uitspraak-v1";
+const CACHE = "pronounce-it-v1";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const APP_FILES = [
@@ -41,7 +41,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((names) => Promise.all(
-        names.filter((n) => n.startsWith("uitspraak-") && n !== CACHE).map((n) => caches.delete(n))
+        names.filter((n) => n.startsWith("pronounce-it-") && n !== CACHE).map((n) => caches.delete(n))
       ))
       .then(() => self.clients.claim())
   );
