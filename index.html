@@ -10,7 +10,7 @@
   <main>
     <header>
       <h1>Uitspraak</h1>
-      <span id="progress"></span>
+      <span id="remaining"></span>
     </header>
 
     <section id="card" hidden>
@@ -46,9 +46,18 @@
     </section>
 
     <section id="done" hidden>
-      <p>Klaar! Je hebt alle kaarten gehad.</p>
-      <button id="restart" type="button">Opnieuw beginnen</button>
+      <p id="done-title"></p>
+      <p id="done-count" class="note"></p>
+      <p id="done-next" class="note"></p>
+      <div class="row">
+        <button id="more-new" type="button"></button>
+      </div>
+      <div class="row">
+        <button id="practice" type="button">Extra oefenen</button>
+      </div>
     </section>
+
+    <p id="save-error" class="note" role="alert" hidden>Je voortgang kan niet worden opgeslagen in deze browser.</p>
 
     <p id="load-error" class="note" hidden>De woordenlijst kon niet geladen worden.</p>
 
@@ -58,6 +67,7 @@
       <ul id="credit-list"></ul>
     </details>
   </main>
+  <script src="srs.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

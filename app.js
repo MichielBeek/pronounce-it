@@ -2,27 +2,134 @@
 
 const MAX_RECORDING_MS = 8000;
 const SLOW_RATE = 0.7;
+const EXTRA_PRACTICE_SIZE = 20;
+const AGAIN_GAP = 3; // "Opnieuw" brings a card back after this many other cards
+const PROGRESS_KEY = "uitspraak.progress.pl";
 
 const $ = (id) => document.getElementById(id);
 const player = new Audio(); // one shared player, so sounds never overlap
 
 let deck = null;          // the word list (data/pl.json)
-let index = 0;            // which card is on screen
+let queue = [];           // cards still to do; the first one is on screen
+let card = null;          // the card on screen
+let practising = false;   // extra practice: ratings don't change the schedule
+let seen = new Set();     // cards rated since the app was opened
+let saved = { cards: {}, newDay: "", newCount: 0 }; // your progress
+let queueDay = "";        // the day the queue was made
 let recorder = null;      // active MediaRecorder, if recording
 let recordingUrl = null;  // your last recording (kept in memory only)
 let turn = 0;             // goes up when playback or the card changes, to cancel old work
+
+/* ---------- Saving progress (on this device only) ---------- */
+
+function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    if (data && data.cards) saved = data;
+  } catch (error) {
+    $("save-error").hidden = false;
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(saved));
+    $("save-error").hidden = true;
+  } catch (error) {
+    $("save-error").hidden = false;
+  }
+}
+
+function newDoneToday() {
+  return saved.newDay === SRS.day() ? saved.newCount : 0;
+}
+
+/* ---------- Sessions ---------- */
+
+// Today's session: first the cards that are due, then today's new cards.
+function startSession() {
+  queueDay = SRS.day();
+  practising = false;
+  queue = [
+    ...SRS.dueCards(deck.cards, saved.cards, queueDay),
+    ...SRS.newCards(deck.cards, saved.cards, SRS.NEW_PER_DAY - newDoneToday()),
+  ];
+  showCard();
+}
+
+function moreNewCards() {
+  practising = false;
+  queue = SRS.newCards(deck.cards, saved.cards, SRS.NEW_PER_DAY);
+  showCard();
+}
+
+// A random selection of cards you already know.
+function extraPractice() {
+  practising = true;
+  queue = deck.cards
+    .filter((c) => saved.cards[c.id])
+    .map((c) => ({ c, order: Math.random() }))
+    .sort((a, b) => a.order - b.order)
+    .slice(0, EXTRA_PRACTICE_SIZE)
+    .map((x) => x.c);
+  showCard();
+}
+
+function rate(rating) {
+  if (!card) return;
+  if (!practising) {
+    const today = SRS.day();
+    if (!saved.cards[card.id]) {
+      saved.newCount = newDoneToday() + 1;
+      saved.newDay = today;
+    }
+    saved.cards[card.id] = SRS.schedule(saved.cards[card.id], rating, today);
+    saveProgress();
+  }
+  seen.add(card.id);
+  queue.shift();
+  if (rating === "again") queue.splice(AGAIN_GAP, 0, card);
+  showCard();
+}
+
+function describeNext() {
+  const dates = Object.values(saved.cards).map((c) => c.due).sort();
+  if (!dates.length) return "";
+  const today = SRS.day();
+  const tomorrow = SRS.addDays(today, 1);
+  const first = dates[0] <= tomorrow ? tomorrow : dates[0];
+  const count = dates.filter((d) => d <= first).length;
+  const when = first === tomorrow
+    ? "Morgen"
+    : new Date(`${first}T12:00`).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+  return `${when}: ${count} ${count === 1 ? "kaart" : "kaarten"} te herhalen.`;
+}
+
+function showDone() {
+  const unseen = SRS.newCards(deck.cards, saved.cards, SRS.NEW_PER_DAY).length;
+  $("done-title").textContent = "Klaar voor nu!";
+  $("done-count").textContent = seen.size
+    ? `Je hebt ${seen.size} ${seen.size === 1 ? "kaart" : "kaarten"} geoefend.`
+    : "Er staat nu niets klaar.";
+  $("done-next").textContent = describeNext();
+  $("more-new").hidden = unseen === 0;
+  $("more-new").textContent = `Nog ${unseen} nieuwe ${unseen === 1 ? "kaart" : "kaarten"}`;
+  $("practice").hidden = Object.keys(saved.cards).length === 0;
+}
 
 /* ---------- Showing cards ---------- */
 
 function showCard() {
   resetCard();
-  const done = index >= deck.cards.length;
-  $("card").hidden = done;
-  $("done").hidden = !done;
-  $("progress").textContent = done ? "" : `${index + 1} / ${deck.cards.length}`;
-  if (done) return;
+  card = queue[0] || null;
+  $("card").hidden = !card;
+  $("done").hidden = Boolean(card);
+  $("remaining").textContent = card ? `${practising ? "Extra · " : ""}nog ${queue.length}` : "";
+  if (!card) {
+    showDone();
+    return;
+  }
 
-  const card = deck.cards[index];
   $("category").textContent = card.category;
   $("nl").textContent = card.nl;
   $("target").textContent = card.target;
@@ -91,7 +198,6 @@ function speak(text, rate) {
 
 // Plays the example for the current card: the recording, or else the device voice.
 function playExample(slow = false) {
-  const card = deck.cards[index];
   if (card.audio) return playUrl(card.audio, slow ? SLOW_RATE : 1);
   return speak(card.target, slow ? 0.6 : 0.95);
 }
@@ -190,17 +296,19 @@ $("play-mine").addEventListener("click", () => listen(() => playUrl(recordingUrl
 $("compare").addEventListener("click", () => listen(compare));
 $("record").addEventListener("click", toggleRecording);
 
-// For now every rating just moves on; spaced repetition comes in step 4.
 document.querySelectorAll("[data-rating]").forEach((button) => {
-  button.addEventListener("click", () => {
-    index++;
-    showCard();
-  });
+  button.addEventListener("click", () => rate(button.dataset.rating));
 });
 
-$("restart").addEventListener("click", () => {
-  index = 0;
-  showCard();
+$("more-new").addEventListener("click", moreNewCards);
+$("practice").addEventListener("click", extraPractice);
+
+// A phone keeps the app open for days: start a new session when the date has changed.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && deck && queueDay !== SRS.day()) {
+    seen = new Set();
+    startSession();
+  }
 });
 
 /* ---------- Start ---------- */
@@ -233,7 +341,8 @@ async function start() {
     $("load-error").hidden = false;
     return;
   }
-  showCard();
+  loadProgress();
+  startSession();
   showCredits().catch(() => {});
 }
 
