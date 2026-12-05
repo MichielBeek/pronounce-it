@@ -349,3 +349,8 @@ async function start() {
   startSession();
   showCredits().catch(() => {});
 }
+
+// Offline support (only works on https or on your own PC).
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
