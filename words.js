@@ -1,3 +1,5 @@
+// Screen to add, edit and delete your own words.
+
 "use strict";
 
 // The "Woord toevoegen" screen: your own words, saved on this device only.
