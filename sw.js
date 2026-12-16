@@ -1,3 +1,5 @@
+// Makes the app work without internet.
+
 "use strict";
 
 // Service worker: keeps a copy of the app on your device, so it works offline.
