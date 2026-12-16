@@ -1,3 +1,5 @@
+// Decides when a word comes back for practice.
+
 "use strict";
 
 // Spaced repetition: decides when a card comes back. No screen code in here.
