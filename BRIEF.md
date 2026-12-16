@@ -1,3 +1,4 @@
+<!-- The plan: what the app should do and for whom -->
 # Brief: Pronounce It, a pronunciation trainer
 
 ## Goal
