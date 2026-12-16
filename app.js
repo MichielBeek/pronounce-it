@@ -1,3 +1,5 @@
+// Practice screen: listen, record yourself, compare and rate.
+
 "use strict";
 
 const MAX_RECORDING_MS = 8000;
